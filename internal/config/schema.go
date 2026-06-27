@@ -7,4 +7,5 @@ type Config struct {
 	MaxChunkSize       int64
 	MaxRequestBodySize int64
 	RateLimitPerMinute int
+	DenyList           []string
 }

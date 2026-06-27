@@ -21,7 +21,7 @@ type Server struct {
 }
 
 func New(cfg config.Config) (*Server, error) {
-	localFS, err := filesystem.NewLocalFS(cfg.Workspace, nil)
+	localFS, err := filesystem.NewLocalFS(cfg.Workspace, cfg.DenyList)
 	if err != nil {
 		return nil, fmt.Errorf("initialize filesystem: %w", err)
 	}

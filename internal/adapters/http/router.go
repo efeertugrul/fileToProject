@@ -14,6 +14,10 @@ type RouterDeps struct {
 func NewRouter(deps RouterDeps) *http.ServeMux {
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("api/openapi.yaml", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/yaml")
+		http.ServeFile(w, r, "./data.yaml")
+	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})

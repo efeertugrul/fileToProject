@@ -8,7 +8,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/efeertugrul/fileToProject/internal/core/entities"
 )
@@ -171,9 +170,16 @@ func (l *LocalFS) CreateFromTree(basePath string, root *entities.Node) error {
 	if err != nil {
 		return err
 	}
+	relBase, err := filepath.Rel(l.sanitizer.WorkspaceRoot(), absBase)
+	if err != nil {
+		return fmt.Errorf("derive relative base path: %w", err)
+	}
+	if relBase == "." {
+		relBase = ""
+	}
 
 	for _, child := range root.Children {
-		if err := l.createNode(absBase, child); err != nil {
+		if err := l.createNode(relBase, child); err != nil {
 			return err
 		}
 	}
@@ -232,8 +238,9 @@ func (l *LocalFS) buildTreeFromAbs(absPath string, depth int) (*entities.Node, e
 	return node, nil
 }
 
-func (l *LocalFS) createNode(basePath string, node *entities.Node) error {
-	targetPath, err := l.sanitizer.Resolve(filepath.Join(strings.TrimPrefix(basePath, l.sanitizer.WorkspaceRoot()), node.Name))
+func (l *LocalFS) createNode(relBase string, node *entities.Node) error {
+	relTarget := filepath.Clean(filepath.Join(relBase, node.Name))
+	targetPath, err := l.sanitizer.Resolve(relTarget)
 	if err != nil {
 		return err
 	}
@@ -243,7 +250,7 @@ func (l *LocalFS) createNode(basePath string, node *entities.Node) error {
 			return err
 		}
 		for _, child := range node.Children {
-			if err := l.createNode(targetPath, child); err != nil {
+			if err := l.createNode(relTarget, child); err != nil {
 				return err
 			}
 		}
