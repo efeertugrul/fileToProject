@@ -1,0 +1,19 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "fileToProject MCP Provider",
+  "name_for_model": "file_to_project_mcp",
+  "description_for_human": "Browse workspace files and run safe tree-based plan execution.",
+  "description_for_model": "Provides MCP-style read APIs (manifest/tree/file/preview) and a confirm-gated agent plan/execute flow.",
+  "auth": {
+    "type": "service_http",
+    "authorization_type": "bearer"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "http://localhost:8080/api/openapi.yaml",
+    "is_user_authenticated": true
+  },
+  "logo_url": "http://localhost:8080/static/logo.png",
+  "contact_email": "maintainers@example.com",
+  "legal_info_url": "http://localhost:8080/legal"
+}

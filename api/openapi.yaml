@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  title: fileToProject MCP + Agent API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness endpoint
+      responses:
+        "200":
+          description: OK
+  /readyz:
+    get:
+      summary: Readiness endpoint
+      responses:
+        "200":
+          description: Ready
+  /mcp/v1/manifest:
+    get:
+      summary: Get workspace manifest
+      parameters:
+        - in: query
+          name: root
+          schema: { type: string, default: "." }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 100, minimum: 1 }
+      responses:
+        "200":
+          description: Manifest response
+  /mcp/v1/tree:
+    get:
+      summary: Get workspace tree
+      parameters:
+        - in: query
+          name: root
+          schema: { type: string, default: "." }
+      responses:
+        "200":
+          description: Tree response
+  /mcp/v1/files/{path}:
+    get:
+      summary: Read a file chunk
+      parameters:
+        - in: path
+          name: path
+          required: true
+          schema: { type: string }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0, minimum: 0 }
+        - in: query
+          name: length
+          schema: { type: integer, default: 65536, minimum: 1 }
+      responses:
+        "200":
+          description: Chunk response
+  /mcp/v1/preview/{path}:
+    get:
+      summary: Preview a file with line limit
+      parameters:
+        - in: path
+          name: path
+          required: true
+          schema: { type: string }
+        - in: query
+          name: lines
+          schema: { type: integer, default: 200, minimum: 1 }
+      responses:
+        "200":
+          description: Preview response
+  /agent/v1/dry-run:
+    post:
+      summary: Create dry-run plan from tree text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tree_text: { type: string }
+                output_rel_path: { type: string }
+      responses:
+        "200":
+          description: Plan response
+  /agent/v1/plan:
+    post:
+      summary: Create executable plan from tree text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tree_text: { type: string }
+                output_rel_path: { type: string }
+      responses:
+        "200":
+          description: Plan created
+  /agent/v1/execute:
+    post:
+      summary: Execute plan with confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan_id: { type: string }
+                confirm: { type: boolean }
+      responses:
+        "200":
+          description: Execution result
+  /agent/v1/status/{plan_id}:
+    get:
+      summary: Get plan status
+      parameters:
+        - in: path
+          name: plan_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Status response
+  /agent/v1/operations/{plan_id}/audit:
+    get:
+      summary: Get audit events for a plan
+      parameters:
+        - in: path
+          name: plan_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Audit response
